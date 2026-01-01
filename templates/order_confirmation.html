@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="order-confirmation-page">
+    <div class="container">
+        <div class="confirmation-card">
+            <div class="confirmation-icon">✓</div>
+            <h1>Order Placed Successfully!</h1>
+            <p class="confirmation-message">Thank you for your order. We'll prepare your meal with love!</p>
+            
+            <div class="order-details">
+                <h2>Order Details</h2>
+                <div class="detail-row">
+                    <span>Order ID:</span>
+                    <span>#{{ order.id }}</span>
+                </div>
+                <div class="detail-row">
+                    <span>Name:</span>
+                    <span>{{ order.customer_name }}</span>
+                </div>
+                <div class="detail-row">
+                    <span>Phone:</span>
+                    <span>{{ order.phone }}</span>
+                </div>
+                <div class="detail-row">
+                    <span>Address:</span>
+                    <span>{{ order.address }}</span>
+                </div>
+                <div class="detail-row">
+                    <span>Number of People:</span>
+                    <span>{{ order.number_of_people }}</span>
+                </div>
+                <div class="detail-row">
+                    <span>Payment Method:</span>
+                    <span>{{ order.payment_method }}</span>
+                </div>
+                <div class="detail-row">
+                    <span>Total Amount:</span>
+                    <span>Rs{{ "%.2f"|format(order.total_amount) }}</span>
+                </div>
+                <div class="detail-row">
+                    <span>Status:</span>
+                    <span class="status-badge">{{ order.status }}</span>
+                </div>
+            </div>
+            
+            <div class="order-items-section">
+                <h3>Items Ordered:</h3>
+                <div class="items-list">
+                    {% for item in order_items %}
+                    <div class="order-item">
+                        <span>{{ item.dish_name }} x {{ item.quantity }}</span>
+                        <!-- <span>Rs{{ "%.2f"|format(item.price|float * item.quantity) }}</span> -->
+                       <span>  Rs{{ "%.2f"|format( (item.price | float) * item.quantity ) }}</span>
+
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <a href="/" class="back-home-btn">Back to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

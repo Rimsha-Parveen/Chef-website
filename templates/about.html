@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="about-page">
+    <div class="container">
+        <div class="about-hero">
+            <h1>About Ghar Ka Khana</h1>
+            <p class="about-subtitle">Bringing Home-Cooked Love to Your Doorstep</p>
+        </div>
+        
+        <!-- Owner Section -->
+        <div class="owner-section">
+            <div class="owner-image-wrapper">
+                <img src="/static/images/owner.jpg" alt="Owner" class="owner-image" onerror="this.onerror=null; this.src='/static/images/placeholder.png'">
+            </div>
+            <div class="owner-info">
+                <h2><i class="fas fa-user-circle"></i> Meet Our Founder</h2>
+                <p class="owner-name">[Owner Name]</p>
+                <p class="owner-description">With a passion for authentic home-cooked meals and years of experience in the culinary arts, our founder started Ghar Ka Khana with a vision to bring the warmth of home-cooked food to every doorstep. Every recipe is crafted with love, using traditional methods and the finest ingredients.</p>
+                <div class="owner-social">
+                    <a href="#" class="social-link"><i class="fab fa-facebook"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="about-content">
+            <div class="about-section">
+                <h2>Our Story</h2>
+                <p>Ghar Ka Khana was born from a simple idea: everyone deserves to enjoy the warmth and comfort of home-cooked meals, even when life gets busy. We understand that in today's fast-paced world, finding time to cook nutritious, delicious meals can be challenging.</p>
+                <p>Our team of experienced home chefs prepares every meal with the same care and love you'd find in your own kitchen. We use fresh, locally-sourced ingredients and traditional recipes passed down through generations.</p>
+            </div>
+            
+            <div class="about-section">
+                <h2>Our Mission</h2>
+                <p>To make authentic, home-cooked food accessible to everyone. We believe that good food brings people together and nourishes both body and soul. Whether you're a busy professional, a family looking for convenient meal solutions, or a company seeking quality catering, we're here to serve you.</p>
+            </div>
+            
+            <div class="about-section">
+                <h2>Why Choose Us?</h2>
+                <ul class="about-features">
+                    <li>✨ Fresh ingredients sourced daily</li>
+                    <li>🍛 Traditional recipes with authentic flavors</li>
+                    <li>👨‍🍳 Experienced home chefs</li>
+                    <li>💰 Affordable pricing for everyone</li>
+                    <li>🚚 Fast and reliable delivery</li>
+                    <li>💚 Made with love and care</li>
+                </ul>
+            </div>
+            
+            <div class="about-section contact-cta">
+                <h2>Get in Touch</h2>
+                <p>Have questions or special requests? We'd love to hear from you!</p>
+                <div class="contact-info">
+                    <p><strong>Phone:</strong> +91 1234567890</p>
+                    <p><strong>Email:</strong> info@gharkakhana.com</p>
+                </div>
+                <a href="/#menu" class="cta-button">Order Now</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

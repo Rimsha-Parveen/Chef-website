@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="admin-dashboard">
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="showTab('dishes')">Dishes</button>
+            <button class="tab-btn" onclick="showTab('orders')">Orders</button>
+        </div>
+
+        <!-- ===========================
+             DISHES TAB
+        ============================ -->
+        <div id="dishes-tab" class="tab-content active">
+            <a href="/admin/add-dish" class="btn-pink">Add New Dish</a>
+
+            <table class="admin-table">
+                <tr>
+                    <th>ID</th>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Price</th>
+                    <th>Action</th>
+                </tr>
+
+                {% for d in dishes %}
+                <tr>
+                    <td>{{ d.id }}</td>
+
+                    <!-- IMAGE -->
+                    <td>
+                        <img src="{{ url_for('static', filename='uploads/' ~ d.image) }}"
+                             alt="{{ d.name }}"
+                             style="width:60px; height:60px; object-fit:cover; border-radius:6px;">
+                    </td>
+
+                    <td>{{ d.name }}</td>
+                    <td>{{ d.category or 'N/A' }}</td>
+                    <td>{{ d.status or 'N/A' }}</td>
+                    <td>Rs {{ d.price }}</td>
+
+                    <td>
+                        <a href="/admin/edit/{{ d.id }}" class="btn-edit">Edit</a>
+                        <a href="/admin/delete/{{ d.id }}" class="btn-delete">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+
+        <!-- ===========================
+             ORDERS TAB
+        ============================ -->
+        <div id="orders-tab" class="tab-content">
+            <h2>Recent Orders</h2>
+
+            {% if orders %}
+            <table class="admin-table">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer Name</th>
+                    <th>Phone</th>
+                    <th>People</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Action</th>
+                </tr>
+
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.phone }}</td>
+                    <td>{{ order.number_of_people }}</td>
+                    <td>Rs{{ "%.2f"|format(order.total_amount | float) }}</td>
+
+                    <td>
+                        <span class="status-badge status-{{ order.status.lower().replace(' ', '-') }}">
+                            {{ order.status }}
+                        </span>
+                    </td>
+
+                    <td>{{ order.created_at[:10] }}</td>
+
+                    <td>
+                        <a href="/admin/order/{{ order.id }}" class="btn-view">View Details</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            {% else %}
+                <p>No orders yet.</p>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+<!-- ===========================
+      TAB SWITCHING SCRIPT
+============================== -->
+<script>
+function showTab(tabName) {
+    document.querySelectorAll('.tab-content')
+        .forEach(tab => tab.classList.remove('active'));
+
+    document.querySelectorAll('.tab-btn')
+        .forEach(btn => btn.classList.remove('active'));
+
+    document.getElementById(tabName + '-tab')
+        .classList.add('active');
+
+    event.target.classList.add('active');
+}
+</script>
+
+{% endblock %}

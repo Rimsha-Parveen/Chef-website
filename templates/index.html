@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section id="hero" class="hero-section">
+    <div class="hero-background">
+        <video class="hero-video" autoplay muted loop playsinline preload="auto" webkit-playsinline>
+            <source src="/static/videos/hero-video.mp4" type="video/mp4">
+            <source src="/static/videos/hero-video.webm" type="video/webm">
+        </video>
+        <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-container">
+        <div class="hero-content">
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="features-section">
+    <div class="features-container">
+        <div class="feature-box owner-feature">
+            <div class="owner-feature-image-wrapper">
+                <img src="/static/images/owner.jpg" alt="Owner" class="owner-feature-image" onerror="this.onerror=null; this.src='/static/images/placeholder.png'">
+            </div>
+            <div class="owner-feature-content">
+                <h2>Bhook Lagi Hai?</h2>
+                <p>Experience the joy of home-cooked food delivered fresh to your doorstep. Made with love, just like home.</p>
+            </div>
+        </div>
+    </div>
+</section><!-- Menu Section -->
+<section id="menu" class="menu-section">
+    <div class="container">
+        <div class="section-header">
+            <h2 class="section-title">Explore the Menu</h2>
+            <p class="section-subtitle">Breakfast Lunch Ya dinner?</p>
+        </div>
+
+        <div class="menu-grid">
+            <!-- Breakfast Category -->
+            <div class="category-card">
+                <a href="/menu?category=Breakfast" class="category-link">
+                    <div class="category-icon">
+                        <i class="fas fa-coffee"></i>
+                    </div>
+                    <h3><i class="fas fa-sun"></i> Breakfast</h3>
+                    <p>Start your day right with our delicious breakfast options</p>
+                </a>
+            </div>
+
+            <!-- Lunch Category -->
+            <div class="category-card">
+                <a href="/menu?category=Lunch" class="category-link">
+                    <div class="category-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3><i class="fas fa-sun"></i> Lunch</h3>
+                    <p>Hearty meals to keep you going through the day</p>
+                </a>
+            </div>
+
+            <!-- Dinner Category -->
+            <div class="category-card">
+                <a href="/menu?category=Dinner" class="category-link">
+                    <div class="category-icon">
+                        <i class="fas fa-drumstick-bite"></i>
+                    </div>
+                    <h3><i class="fas fa-moon"></i> Dinner</h3>
+                    <p>Perfect meals to end your day on a delicious note</p>
+                </a>
+            </div>
+
+            <!-- Snacks Category -->
+            <div class="category-card">
+                <a href="/menu?category=Snacks" class="category-link">
+                    <div class="category-icon">
+                        <i class="fas fa-cookie-bite"></i>
+                    </div>
+                    <h3><i class="fas fa-bowl-food"></i> Snacks</h3>
+                    <p>Quick bites for your in-between cravings</p>
+                </a>
+            </div>
+
+            <!-- Sweet Category -->
+            <div class="category-card">
+                <a href="/menu?category=Sweet" class="category-link">
+                    <div class="category-icon">
+                        <i class="fas fa-birthday-cake"></i>
+                    </div>
+                    <h3><i class="fas fa-candy-cane"></i> Sweets</h3>
+                    <p>Indulge in our delightful dessert selection</p>
+                </a>
+            </div>
+        </div>
+
+        <div class="explore-btn-wrapper">
+            <a href="/menu" class="explore-menu-btn"><i class="fas fa-utensils"></i> View Full Menu</a>
+        </div>
+    </div>
+</section>
+
+<!-- Food Carousel Section -->
+<section class="food-carousel-section">
+    <div class="food-carousel-container">
+        <h2 class="food-carousel-title"><i class="fas fa-star"></i> Featured Dishes</h2>
+        <p class="food-carousel-subtitle">Discover our most popular and delicious meals</p>
+        
+        <div class="food-carousel-wrapper">
+            <div class="food-carousel-track">
+                {% for dish in dishes[:10] %}
+                <div class="food-carousel-item">
+                    <a href="{{ url_for('dish_detail', dish_id=dish.id) }}" class="food-carousel-link">
+                        <img src="{{ url_for('static', filename='uploads/' + dish.image) if dish.image else '/static/images/placeholder.png' }}" 
+                             alt="{{ dish.name }}" 
+                             class="food-carousel-image"
+                             onerror="this.onerror=null; this.src='/static/images/placeholder.png'">
+                        <div class="food-carousel-content">
+                            <h3>{{ dish.name }}</h3>
+                            <p>Rs {{ dish.price }}</p>
+                        </div>
+                    </a>
+                    <button class="food-carousel-add-btn" onclick="event.preventDefault(); event.stopPropagation(); addToCart('{{ dish.id }}', 1)">
+                        <i class="fas fa-cart-plus"></i> Add to Cart
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="food-carousel-nav">
+            <button class="food-carousel-btn prev"><i class="fas fa-chevron-left"></i></button>
+            <button class="food-carousel-btn next"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        
+        <div class="food-carousel-dots">
+            {% for i in range((dishes|length / 3)|int + 1) %}
+            <div class="food-carousel-dot {% if loop.first %}active{% endif %}"></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section id="pricing" class="pricing-section">
+    <div class="container">
+
+        <div class="section-header">
+            <h2 class="section-title">Built for Your Budget</h2>
+            <p class="section-subtitle">Affordable meal plans that fit your lifestyle</p>
+        </div>
+
+        <div class="pricing-grid">
+
+            <div class="price-card">
+                <img src="/static/images/deal icos/dinner.png" class="icon">
+                <h4>Dinner</h4>
+                <p class="rate">PKR 250 – 500</p>
+            </div>
+
+            <div class="price-card">
+                <img src="/static/images/deal icos/dessert.png" class="icon">
+                <h4>Dessert</h4>
+                <p class="rate">PKR 120 – 300</p>
+            </div>
+
+            <div class="price-card">
+                <img src="/static/images/deal icos/lunch.png" class="icon">
+                <h4>Lunch</h4>
+                <p class="rate">PKR 250 – 450</p>
+            </div>
+
+            <div class="price-card">
+                <img src="/static/images/deal icos/breakfast.png" class="icon">
+                <h4>Breakfast</h4>
+                <p class="rate">PKR 150 – 300</p>
+            </div>
+
+            <div class="price-card">
+                <img src="/static/images/deal icos/snacks.png" class="icon">
+                <h4>Snacks</h4>
+                <p class="rate">PKR 80 – 250</p>
+            </div>
+        </div>
+
+        <p class="footer-note">* Priced per serving</p>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number"><i class="fas fa-users"></i> 500+</div>
+                <div class="stat-label">Happy Customers</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><i class="fas fa-truck"></i> 1000+</div>
+                <div class="stat-label">Meals Delivered</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><i class="fas fa-utensils"></i> 50+</div>
+                <div class="stat-label">Dish Varieties</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number"><i class="fas fa-star"></i> 4.9</div>
+                <div class="stat-label">Average Rating</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonials Section -->
+
+<section class="pink-section">
+
+    <div class="content-wrapper">
+
+        <!-- LEFT SIDE -->
+        <div class="left-box">
+            <h2>Over <strong>320 million</strong> meals delivered</h2>
+            <p class="description">
+                With more happy customers than we can count, we're excited to keep cooking with you.
+            </p>
+            <a href="#menu">
+                <button class="cta-btn"><i class="fas fa-utensils"></i> View Menu</button>
+            </a>
+        </div>
+
+        <!-- RIGHT SIDE SLIDER -->
+        <div class="slider-container">
+            <!-- Slider Wrapper -->
+            <div class="slider-wrapper">
+                <div class="slider" id="slider">
+
+                <!-- Slide 1 -->
+                <div class="slide">
+                    <div class="review-card">
+                        <div class="stars">★★★★★</div>
+                        <h3 class="review-title">Chicken Karahi with Tandoori Roti</h3>
+                        <p class="review-text">Rich karahi flavor — amazing with roti!</p>
+                        <p class="review-author">– FATIMA</p>
+                    </div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="slide">
+                    <div class="review-card">
+                        <div class="stars">★★★★★</div>
+                        <h3 class="review-title">Creamy Butter Chicken With Garlic Naan</h3>
+                        <p class="review-text">Comfort food level 100 — so good!</p>
+                        <p class="review-author">– RIMSHA</p>
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="slide">
+                    <div class="review-card">
+                        <div class="stars">★★★★★</div>
+                        <h3 class="review-title">Spicy Beef Biryani with Mint Raita</h3>
+                        <p class="review-text">Perfect spices and aroma — family favorite.</p>
+                        <p class="review-author">– ALI</p>
+                    </div>
+                </div>
+
+                </div>
+            </div>
+
+            <!-- Arrows -->
+            <div class="arrow left" onclick="prevSlide()">&#10094;</div>
+            <div class="arrow right" onclick="nextSlide()">&#10095;</div>
+
+            <!-- Dots -->
+            <div class="dots" id="dots"></div>
+
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="steps-section" id="how-it-works">
+
+    <div class="section-title">
+        <h1>How It Works</h1>
+        <p>Follow these simple steps to get started!</p>
+    </div>
+
+    <!-- Step 1 -->
+    <div class="step-box">
+        <div class="step-content">
+            <div class="step-header">
+                <span class="step-number">1</span>
+                <h2>Build Your Box</h2>
+            </div>
+            <p>Every week, choose from over 35 meals and 8 Extras. Don’t need a box this week? Skipping a delivery is
+                easy.</p>
+        </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-box reverse">
+        <div class="step-content">
+            <div class="step-header">
+                <span class="step-number">2</span>
+                <h2>Customize Your Order</h2>
+            </div>
+            <p>Let your tastebuds be your guide! Use our Customize It tool to make your meals feel truly yours.</p>
+        </div>
+
+        <div class="step-image">
+            <img src="/static/images/image.png" alt="box-illustration">
+        </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-box">
+        <div class="step-content">
+            <div class="step-header">
+                <span class="step-number">3</span>
+                <h2>Delivered To Your Doorstep</h2>
+            </div>
+            <p>Home Chef brings pre-portioned ingredients to your door in an insulated box so everything stays fresh and
+                delicious.</p>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- CTA Section -->
+<section class="cta-section-home">
+    <div class="cta-container-home">
+        <h2 class="cta-title-home">
+            Real ghar ka khana, made with love<br>
+            delivered fresh to your doorstep.
+        </h2>
+
+        <a href="/#menu" class="cta-btn-home"><i class="fas fa-shopping-bag"></i> Build your box</a>
+    </div>
+
+    <div class="cta-curve">
+        <svg viewBox="0 0 1440 300" preserveAspectRatio="none">
+            <path d="M0,120 C300,180 600,60 1440,150 L1440,300 L0,300 Z" style="fill:#F2D9E7;"></path>
+        </svg>
+    </div>
+</section>
+
+
+
+{% endblock %}

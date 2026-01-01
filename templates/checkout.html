@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="checkout-page">
+    <div class="container">
+        <h1 class="page-title">Checkout</h1>
+        
+        <div class="checkout-container">
+            <div class="checkout-form-section">
+                <h2>Delivery Information</h2>
+                <form method="POST" action="{{ url_for('checkout') }}" class="checkout-form">
+                    <div class="form-group">
+                        <label for="customer_name">Full Name *</label>
+                        <input type="text" id="customer_name" name="customer_name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone Number *</label>
+                        <input type="tel" id="phone" name="phone" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="address">Delivery Address *</label>
+                        <textarea id="address" name="address" rows="4" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="number_of_people">Number of People *</label>
+                        <select id="number_of_people" name="number_of_people" required>
+                            <option value="1">1 Person</option>
+                            <option value="2">2 People</option>
+                            <option value="3">3 People</option>
+                            <option value="4">4 People</option>
+                            <option value="5">5+ People (Company/Office)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Payment Method</label>
+                        <div class="payment-method">
+                            <input type="radio" id="cod" name="payment_method" value="Cash on Delivery" checked>
+                            <label for="cod">Cash on Delivery</label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="place-order-btn">Place Order</button>
+                </form>
+            </div>
+            
+            <div class="checkout-summary">
+                <h2>Order Summary</h2>
+                <div class="order-items-list">
+                    {% for item in cart_items %}
+                    <div class="order-item-summary">
+                        <span>{{ item.name }} x {{ item.quantity }}</span>
+                         <span>Rs {{ "%.2f"|format((item.price | float) * item.quantity) }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                <div class="order-total">
+                    <span>Total:</span>
+                    <span>Rs{{ "%.2f"|format(total) }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+
+

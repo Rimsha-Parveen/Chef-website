@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="dish-container">
+
+    <div class="dish-card">
+        <h2>Add New Dish</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <label>Dish Name</label>
+            <input name="name" placeholder="Enter dish name" required>
+
+            <label>Price</label>
+            <input name="price" placeholder="Enter price" required>
+
+            <label>Description</label>
+            <textarea name="description" placeholder="Write details..." required></textarea>
+
+            <!-- Category Dropdown -->
+            <label>Category</label>
+            <select name="category" required>
+                <option value="" disabled selected>Select Category</option>
+                <option value="Breakfast">Breakfast</option>
+                <option value="Lunch">Lunch</option>
+                <option value="Dinner">Dinner</option>
+            </select>
+
+            <!-- Status Dropdown -->
+            <label>Status</label>
+            <select name="status" required>
+                <option value="Available">Available</option>
+                <option value="Not Available">Not Available</option>
+            </select>
+
+            <!-- Servings Input -->
+            <label>Servings (How many people can eat this dish?)</label>
+            <input type="number" name="servings" min="1" placeholder="e.g. 2 or 3" required>
+
+            <!-- Image Upload -->
+            <label>Upload Image</label>
+            <input type="file" name="image" accept="image/*" required>
+
+            <button class="btn-submit">Add Dish</button>
+
+        </form>
+    </div>
+
+</div>
+
+{% endblock %}

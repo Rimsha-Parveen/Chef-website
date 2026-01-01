@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Ghar Ka Zaika - Home Chef Service{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/enhancements.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+    <!-- Navbar -->
+    {% if not hide_navbar %}
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <a href="/">Ghar Ka Zaika</a>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="/menu" class="nav-link"><i class="fas fa-utensils"></i> Kya Khao gy?</a></li>
+                <li><a href="/#how-it-works" class="nav-link"><i class="fas fa-info-circle"></i> How It Works</a></li>
+                <li><a href="/about" class="nav-link"><i class="fas fa-users"></i> About Us</a></li>
+                <li><a href="/cart" class="nav-link cart-link">
+                        <i class="fas fa-shopping-cart"></i> Cart
+                        <span class="cart-count" id="cart-count">{{ cart_count|default(0) }}</span>
+                    </a></li>
+            </ul>
+            <a href="/#menu" class="place-order-btn"><i class="fas fa-shopping-bag"></i> Place Order</a>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    {% if not hide_footer %}
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>Ghar Ka Khana</h3>
+                <p>Bringing home-cooked meals to your doorstep. Fresh, healthy, and made with love.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/menu">Menu</a></li>
+                    <li><a href="/about">About Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p>Phone: +91 1234567890</p>
+                <p>Email: info@gharkazaika.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 Ghar Ka Zaika. All rights reserved.</p>
+        </div>
+    </footer>
+    {% endif %}
+
+    <!-- Side Cart Popup -->
+    <div id="cart-sidebar" class="cart-sidebar">
+        <div class="cart-sidebar-overlay" onclick="toggleCartSidebar()"></div>
+        <div class="cart-sidebar-content">
+            <div class="cart-sidebar-header">
+                <h2><i class="fas fa-shopping-cart"></i> Your Cart</h2>
+                <button class="cart-close-btn" onclick="toggleCartSidebar()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="cart-sidebar-body" id="cart-sidebar-body">
+                <div class="cart-loading">Loading...</div>
+            </div>
+            <div class="cart-sidebar-footer" id="cart-sidebar-footer">
+                <div class="cart-total">
+                    <strong>Total: <span id="cart-total-price">Rs 0</span></strong>
+                </div>
+                <a href="/checkout" class="checkout-btn-sidebar"><i class="fas fa-credit-card"></i> Checkout</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <script>
+        const menu = document.querySelector(".nav-menu");
+        const ham = document.querySelector(".hamburger");
+        const navLinks = document.querySelectorAll(".nav-link");
+
+        // Toggle menu on hamburger click
+        if (ham) {
+            ham.addEventListener("click", (e) => {
+                e.stopPropagation();
+                menu.classList.toggle("active");
+            });
+        }
+
+        // Close menu when clicking outside
+        document.addEventListener("click", (e) => {
+            // Check if click is outside the menu and hamburger
+            if (menu && menu.classList.contains("active")) {
+                const isClickInsideMenu = menu.contains(e.target);
+                const isClickOnHamburger = ham && ham.contains(e.target);
+                
+                if (!isClickInsideMenu && !isClickOnHamburger) {
+                    menu.classList.remove("active");
+                }
+            }
+        });
+
+        // Close menu when clicking on a nav link (for better UX)
+        navLinks.forEach(link => {
+            link.addEventListener("click", () => {
+                if (menu && menu.classList.contains("active")) {
+                    menu.classList.remove("active");
+                }
+            });
+        });
+
+        // Prevent clicks inside menu from closing it
+        if (menu) {
+            menu.addEventListener("click", (e) => {
+                e.stopPropagation();
+            });
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

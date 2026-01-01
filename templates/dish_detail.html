@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    .detail-page {
+        display: flex;
+        justify-content: center;
+        padding: 40px 0;
+        background: #fff7fb;
+    }
+
+    .detail-container {
+        width: 90%;
+        max-width: 1300px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        align-items: center;
+    }
+
+    .left-side {
+        text-align: center;
+    }
+
+    .main-img {
+        width: 380px;
+        height: 430px;
+        object-fit: contain;
+        border-radius: 15px;
+        background: #ffffff;
+        padding: 20px;
+        box-shadow: 0 12px 30px rgba(255, 105, 180, 0.25);
+    }
+
+    .right-side h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .price-box {
+        margin: 15px 0;
+    }
+
+    .old-price {
+        text-decoration: line-through;
+        color: #777;
+        font-size: 1.2rem;
+        margin-right: 10px;
+    }
+
+    .new-price {
+        color: #d9348b;
+        font-size: 1.6rem;
+        font-weight: bold;
+    }
+
+    .detail-line {
+        font-size: 1.1rem;
+        margin: 10px 0;
+        color: #444;
+    }
+
+    .qty-box {
+        display: flex;
+        align-items: center;
+        margin: 20px 0;
+        gap: 15px;
+    }
+
+    .qty-btn {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        border: 1px solid #ccc;
+        background: #fff;
+        font-size: 20px;
+        cursor: pointer;
+    }
+
+    .qty-input {
+        width: 50px;
+        height: 35px;
+        text-align: center;
+        border: 1px solid #ccc;
+        border-radius: 7px;
+        font-size: 1rem;
+    }
+
+    .btn-add {
+        width: 250px;
+        padding: 15px;
+        border-radius: 40px;
+        background: black;
+        color: white;
+        border: none;
+        font-size: 1.1rem;
+        cursor: pointer;
+        margin-right: 10px;
+    }
+
+    .btn-buy {
+        width: 250px;
+        padding: 15px;
+        border-radius: 40px;
+        background: #ffd6e9;
+        color: #000;
+        border: none;
+        font-size: 1.1rem;
+        cursor: pointer;
+    }
+
+    .btn-add:hover {
+        background: #333;
+    }
+
+    .btn-buy:hover {
+        background: #ffbeda;
+    }
+</style>
+
+<div class="detail-page">
+    <div class="detail-container">
+
+        <!-- LEFT SIDE IMAGE -->
+        <div class="left-side">
+            <img src="{{ url_for('static', filename='uploads/' + dish.image) }}" 
+                 class="main-img" 
+                 alt="{{ dish.name }}">
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="right-side">
+
+            <h1>{{ dish.name }}</h1>
+
+            <div class="price-box">
+                {% if dish.original_price %}
+                <span class="old-price">Rs {{ dish.original_price }}</span>
+                {% endif %}
+                <span class="new-price">Rs {{ dish.price }}</span>
+            </div>
+
+            <p class="detail-line"><strong>Serves:</strong> {{ dish.servings }} people</p>
+            <p class="detail-line">{{ dish.description }}</p>
+
+            <p class="detail-line"><strong>Category:</strong> {{ dish.category }}</p>
+
+            <!-- QUANTITY BOX -->
+            <div class="qty-box">
+                <button class="qty-btn" onclick="changeQty(-1)">−</button>
+                <input type="number" id="qty" class="qty-input" value="1" min="1">
+                <button class="qty-btn" onclick="changeQty(1)">+</button>
+            </div>
+
+            <!-- BUTTONS -->
+            <div>
+                <button class="btn-add" onclick="addToCart('{{ dish.id }}', parseInt(document.getElementById('qty').value))"><i class="fas fa-cart-plus"></i> ADD TO CART</button>
+
+                <button class="btn-buy" onclick="buyNow('{{ dish.id }}')"><i class="fas fa-bolt"></i> BUY NOW</button>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+    function changeQty(val) {
+        let q = document.getElementById("qty");
+        let newValue = parseInt(q.value) + val;
+        if (newValue >= 1) q.value = newValue;
+    }
+
+    function addToCart(id, quantity) {
+        if (typeof addToCart === 'function' && window.addToCart !== arguments.callee) {
+            window.addToCart(id, quantity);
+        } else {
+            fetch("/add-to-cart", {
+                method: "POST",
+                headers: {"Content-Type": "application/x-www-form-urlencoded"},
+                body: `dish_id=${id}&quantity=${quantity}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (window.toggleCartSidebar) {
+                        window.toggleCartSidebar();
+                    }
+                }
+            });
+        }
+    }
+
+    function buyNow(id) {
+        let quantity = document.getElementById("qty").value;
+
+        fetch("/add-to-cart", {
+            method: "POST",
+            headers: {"Content-Type": "application/x-www-form-urlencoded"},
+            body: `dish_id=${id}&quantity=${quantity}`
+        })
+        .then(() => {
+            window.location.href = "/checkout";  
+        });
+    }
+</script>
+
+{% endblock %}

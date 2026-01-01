@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+    .form-page {
+        max-width: 450px;
+        margin: 40px auto;
+        padding: 30px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-page h2 {
+        text-align: center;
+        margin-bottom: 20px;
+        font-size: 26px;
+        font-weight: 700;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group label {
+        font-weight: 600;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid #e7e7e7;
+        font-size: 15px;
+    }
+
+    .form-group textarea {
+        height: 120px;
+        resize: none;
+    }
+
+    .btn-submit {
+        width: 100%;
+        background: linear-gradient(to right, #ff4db8, #b44cf6);
+        border: none;
+        padding: 14px;
+        color: white;
+        font-size: 18px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+
+    .image-preview {
+        margin-top: 10px;
+        height: 100px;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .image-preview img {
+        width: 120px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="form-page">
+    <h2>Edit Dish</h2>
+
+    <form action="" method="POST" enctype="multipart/form-data">
+
+        <!-- Dish Name -->
+        <div class="form-group">
+            <label>Dish Name</label>
+            <input type="text" name="name" value="{{ dish.name }}" required>
+        </div>
+
+        <!-- Price -->
+        <div class="form-group">
+            <label>Price</label>
+            <input type="number" name="price" value="{{ dish.price }}" required>
+        </div>
+
+        <!-- Servings -->
+        <div class="form-group">
+            <label>Serves How Many People?</label>
+            <input type="number" name="servings" value="{{ dish.servings }}" required>
+        </div>
+
+        <!-- Description -->
+        <div class="form-group">
+            <label>Description</label>
+            <textarea name="description">{{ dish.description }}</textarea>
+        </div>
+
+        <!-- Category -->
+        <div class="form-group">
+            <label>Category</label>
+            <select name="category" required>
+                <option value="">Select Category</option>
+                <option value="Breakfast" {% if dish.category=='Breakfast' %}selected{% endif %}>Breakfast</option>
+                <option value="Lunch" {% if dish.category=='Lunch' %}selected{% endif %}>Lunch</option>
+                <option value="Dinner" {% if dish.category=='Dinner' %}selected{% endif %}>Dinner</option>
+                <option value="Snacks" {% if dish.category=='Snacks' %}selected{% endif %}>Snacks</option>
+            </select>
+        </div>
+
+        <!-- Status -->
+        <div class="form-group">
+            <label>Status</label>
+            <select name="status">
+                <option value="Available" {% if dish.status=='Available' %}selected{% endif %}>Available</option>
+                <option value="Unavailable" {% if dish.status=='Unavailable' %}selected{% endif %}>Unavailable</option>
+            </select>
+        </div>
+
+        <!-- Image Upload -->
+        <div class="form-group">
+            <label>Upload New Image (optional)</label>
+            <input type="file" name="image">
+
+            <div class="image-preview">
+                <p><b>Current Image:</b></p>
+                <img src="{{ url_for('static', filename='uploads/' ~ dish.image) }}" alt="Dish Image">
+            </div>
+        </div>
+
+        <button class="btn-submit">Update Dish</button>
+    </form>
+</div>
+
+{% endblock %}

@@ -1,0 +1,391 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <style>
+        .menu-heading {
+            text-align: center;
+            font-size: 2.2rem;
+            color: #C04FA7;
+            margin: 2rem 0 1rem;
+            font-family: 'Arial', sans-serif;
+        }
+
+        /* SEARCH BAR */
+        .search-box {
+            width: 90%;
+            max-width: 500px;
+            margin: 0 auto 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.8rem 1.2rem;
+            border-radius: 12px;
+            border: 2px solid #d948b6;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .search-input:focus {
+            box-shadow: 0 0 10px rgba(217, 72, 182, 0.4);
+        }
+
+        /* FILTER BUTTONS */
+        .filter-buttons {
+            text-align: center;
+            margin-bottom: 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            background: #ffe9f3;
+            color: #c9378f;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .filter-btn.active {
+            background: #d948b6;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(217, 72, 182, 0.3);
+        }
+
+        .filter-btn:hover {
+            background: #fdd1ea;
+            transform: scale(1.05);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            padding: 0 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            justify-items: center;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+        }
+
+        .card-link {
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .card-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 1.2rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            margin: 0 0 0.5rem;
+            color: #2d1b24;
+            font-weight: 700;
+        }
+
+        .card-category {
+            display: inline-block;
+            background: #fce4f2;
+            color: #c04fa7;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            align-self: flex-start;
+        }
+
+        .card-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            flex-grow: 1;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 1rem;
+            border-top: 1px solid #f0f0f0;
+        }
+
+        .card-price {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #c04fa7;
+        }
+
+        .add-to-cart-btn {
+            background: #c04fa7;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .add-to-cart-btn:hover {
+            background: #a8428e;
+            transform: translateY(-2px);
+        }
+
+        .add-to-cart-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .menu-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                padding: 0 1rem;
+                gap: 1.5rem;
+            }
+
+            .card {
+                border-radius: 12px;
+            }
+
+            .card-image {
+                height: 180px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .menu-heading {
+                font-size: 1.8rem;
+            }
+
+            .filter-buttons {
+                justify-content: flex-start;
+                overflow-x: auto;
+                padding-bottom: 0.5rem;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+            }
+
+            .filter-buttons::-webkit-scrollbar {
+                display: none;
+            }
+
+            .filter-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .menu-grid {
+                grid-template-columns: 1fr;
+                padding: 0 1rem;
+                gap: 1.25rem;
+            }
+        }
+
+        /* No results message */
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .no-results-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+    </style>
+    
+    <h1 class="menu-heading">Our Delicious Menu</h1>
+
+    <!-- SEARCH BAR -->
+    <div class="search-box">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search dishes...">
+    </div>
+
+    <!-- FILTER BUTTONS -->
+    <div class="filter-buttons">
+        <button class="filter-btn {% if selected_category == 'All' or not selected_category %}active{% endif %}" data-category="All"><i class="fas fa-th"></i> All Items</button>
+        <button class="filter-btn {% if selected_category == 'Breakfast' %}active{% endif %}" data-category="Breakfast"><i class="fas fa-coffee"></i> Breakfast</button>
+        <button class="filter-btn {% if selected_category == 'Lunch' %}active{% endif %}" data-category="Lunch"><i class="fas fa-utensils"></i> Lunch</button>
+        <button class="filter-btn {% if selected_category == 'Dinner' %}active{% endif %}" data-category="Dinner"><i class="fas fa-drumstick-bite"></i> Dinner</button>
+        <button class="filter-btn {% if selected_category == 'Snacks' %}active{% endif %}" data-category="Snacks"><i class="fas fa-cookie-bite"></i> Snacks</button>
+        <button class="filter-btn {% if selected_category == 'Sweet' %}active{% endif %}" data-category="Sweet"><i class="fas fa-birthday-cake"></i> Sweets</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+        {% for dish in dishes %}
+        <div class="card" data-category="{{ dish.category }}" data-name="{{ dish.name | lower }}">
+            <a href="{{ url_for('dish_detail', dish_id=dish.id) }}" class="card-link">
+                <img src="{{ url_for('static', filename='uploads/' + dish.image) if dish.image else '/static/images/placeholder-food.jpg' }}" 
+                     alt="{{ dish.name }}" 
+                     class="card-image"
+                     onerror="this.onerror=null; this.src='/static/images/placeholder-food.jpg'">
+                
+                <div class="card-content">
+                    <span class="card-category">{{ dish.category }}</span>
+                    <h3 class="card-title">{{ dish.name }}</h3>
+                    <p class="card-description">{{ dish.description or 'Delicious dish prepared with the finest ingredients.' }}</p>
+                    
+                    <div class="card-footer">
+                        <span class="card-price">Rs {{ dish.price }}</span>
+                    </div>
+                </div>
+            </a>
+            
+            <div style="padding: 0 1.2rem 1.2rem;">
+                <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart('{{ dish.id }}', 1)">
+                    <i class="fas fa-cart-plus"></i> <span>Add to Cart</span>
+                </button>
+            </div>
+        </div>
+        {% else %}
+        <div class="no-results">
+            <span class="no-results-icon">🍽️</span>
+            <p>No dishes available at the moment. Please check back later!</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <script>
+        // DOM Elements
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const cards = document.querySelectorAll('.card');
+        const searchInput = document.getElementById('searchInput');
+        const menuGrid = document.getElementById('menuGrid');
+        
+        // Current active category - get from URL or default to 'All'
+        const urlParams = new URLSearchParams(window.location.search);
+        let activeCategory = urlParams.get('category') || 'All';
+        
+        // Set active button based on URL
+        filterButtons.forEach(btn => {
+            if (btn.getAttribute('data-category') === activeCategory) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        
+        // Filter and search functionality
+        function filterAndSearch() {
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            let hasVisibleItems = false;
+            
+            cards.forEach(card => {
+                const category = card.getAttribute('data-category');
+                const name = card.getAttribute('data-name').toLowerCase();
+                
+                const matchesCategory = activeCategory === 'All' || category === activeCategory;
+                const matchesSearch = name.includes(searchTerm);
+                
+                if (matchesCategory && matchesSearch) {
+                    card.style.display = 'block';
+                    hasVisibleItems = true;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Show no results message if no items match
+            const noResults = document.querySelector('.no-results');
+            if (!hasVisibleItems && !noResults) {
+                const noResultsDiv = document.createElement('div');
+                noResultsDiv.className = 'no-results';
+                noResultsDiv.innerHTML = `
+                    <span class="no-results-icon">🔍</span>
+                    <p>No dishes found. Try a different search term or category.</p>
+                `;
+                menuGrid.appendChild(noResultsDiv);
+            } else if (hasVisibleItems && noResults) {
+                noResults.remove();
+            }
+        }
+        
+        // Event Listeners
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons
+                filterButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Add active class to clicked button
+                button.classList.add('active');
+                
+                // Update active category
+                activeCategory = button.getAttribute('data-category');
+                
+                // Update URL without page reload
+                const url = new URL(window.location);
+                if (activeCategory === 'All') {
+                    url.searchParams.delete('category');
+                } else {
+                    url.searchParams.set('category', activeCategory);
+                }
+                window.history.pushState({}, '', url);
+                
+                // Apply filters
+                filterAndSearch();
+            });
+        });
+        
+        // Search input event
+        searchInput.addEventListener('input', () => {
+            filterAndSearch();
+        });
+        
+        // Add to cart function - uses global function from main.js
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Apply initial filter based on URL
+            filterAndSearch();
+        });
+    </script>
+{% endblock %}

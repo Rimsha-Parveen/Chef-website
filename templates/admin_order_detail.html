@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="admin-order-detail">
+    <div class="container">
+        <a href="/admin/dashboard" class="back-link">← Back to Dashboard</a>
+        
+        <h1>Order #{{ order.id }}</h1>
+        
+        <div class="order-detail-grid">
+            <div class="order-info-card">
+                <h2>Customer Information</h2>
+                <div class="info-row">
+                    <span class="info-label">Name:</span>
+                    <span>{{ order.customer_name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Phone:</span>
+                    <span>{{ order.phone }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Address:</span>
+                    <span>{{ order.address }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Number of People:</span>
+                    <span>{{ order.number_of_people }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Payment Method:</span>
+                    <span>{{ order.payment_method }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Order Date:</span>
+                    <span>{{ order.created_at }}</span>
+                </div>
+            </div>
+            
+            <div class="order-items-card">
+                <h2>Order Items</h2>
+                <table class="order-items-table">
+                    <tr>
+                        <th>Item</th>
+                        <th>Quantity</th>
+                        <th>Price</th>
+                        <th>Total</th>
+                    </tr>
+                    {% for item in order_items %}
+                    <tr>
+                        <td>{{ item.dish_name }}</td>
+                        <td>{{ item.quantity }}</td>
+                        <td>Rs {{ item.price }}</td>
+                        <td>Rs {{ "%.2f"|format(item.price|float * item.quantity) }}</td>
+                    </tr>
+                    {% endfor %}
+                    <tr class="total-row">
+                        <td colspan="3"><strong>Total Amount:</strong></td>
+                    <!-- <td>Rs {{ "%.2f"|format(order.total_amount | float) }}</td> -->
+                    <td><strong>Rs{{ "%.2f"|format(order.total_amount ) }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="order-status-section">
+            <h2>Update Order Status</h2>
+            <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
+                <select name="status" class="status-select">
+                    <option value="Pending" {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Confirmed" {% if order.status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option value="Preparing" {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                    <option value="Out for Delivery" {% if order.status == 'Out for Delivery' %}selected{% endif %}>Out for Delivery</option>
+                    <option value="Delivered" {% if order.status == 'Delivered' %}selected{% endif %}>Delivered</option>
+                    <option value="Cancelled" {% if order.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+                <button type="submit" class="btn-update-status">Update Status</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+
+
+

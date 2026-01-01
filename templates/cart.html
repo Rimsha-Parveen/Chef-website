@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="cart-page">
+    <div class="container">
+        <h1 class="page-title">Your Cart</h1>
+        
+        {% if cart_items %}
+        <div class="cart-container">
+            <div class="cart-items">
+                {% for item in cart_items %}
+                <div class="cart-item" data-cart-id="{{ item.id }}">
+                    <div class="cart-item-image">
+                        {% if item.image %}
+                        <img src="{{ url_for('static', filename='uploads/' + item.image) }}" alt="{{ item.name }}">
+                        {% else %}
+                        <div class="cart-item-placeholder">No Image</div>
+                        {% endif %}
+                    </div>
+                    <div class="cart-item-details">
+                        <h3>{{ item.name }}</h3>
+                        <p class="cart-item-price">Rs{{ item.price }} each</p>
+                    </div>
+                    <div class="cart-item-quantity">
+                        <button type="button" class="qty-btn qty-minus" data-cart-id="{{ item.id }}">-</button>
+                        <span class="qty-value" id="qty-{{ item.id }}">{{ item.quantity }}</span>
+                        <button type="button" class="qty-btn qty-plus" data-cart-id="{{ item.id }}">+</button>
+                    </div>
+                    <div class="cart-item-total">
+                        <p id="total-{{ item.id }}">Rs{{ "%.2f"|format(item.price|float * item.quantity) }}</p>
+                    </div>
+                    <div class="cart-item-remove">
+                        <button type="button" class="remove-btn" onclick="removeFromCartPage({{ item.id }})">Remove</button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="cart-summary">
+                <h2>Order Summary</h2>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="cart-subtotal">Rs {{ "%.2f"|format(total) }}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Delivery:</span>
+                    <span>Free</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total:</span>
+                    <span id="cart-total">Rs {{ "%.2f"|format(total|float) }}</span>
+                </div>
+                <a href="{{ url_for('checkout') }}" class="checkout-btn">Proceed to Checkout</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-cart">
+            <p>Your cart is empty!</p>
+            <a href="/#menu" class="cta-button">Browse Menu</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+// Update cart quantity from cart page (specific to cart page, not sidebar)
+function updateCartQuantityPage(cartId, newQuantity) {
+    if (newQuantity < 1) {
+        removeFromCartPage(cartId);
+        return;
+    }
+    
+    // Find the cart item row
+    const cartItem = document.querySelector(`.cart-item[data-cart-id="${cartId}"]`);
+    if (!cartItem) return;
+    
+    // Get current price from the item
+    const priceText = cartItem.querySelector('.cart-item-price').textContent;
+    const price = parseFloat(priceText.replace('Rs', '').replace('each', '').trim());
+    
+    const formData = new URLSearchParams();
+    formData.append('cart_id', cartId);
+    formData.append('quantity', newQuantity);
+    
+    fetch('/update-cart', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData.toString()
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Network response was not ok');
+        }
+        return response.json();
+    })
+    .then(data => {
+        if (data.success) {
+            // Update quantity display
+            const qtyElement = document.getElementById('qty-' + cartId);
+            if (qtyElement) {
+                qtyElement.textContent = newQuantity.toString();
+            }
+            
+            // Update item total
+            const newTotal = (price * newQuantity).toFixed(2);
+            const totalElement = document.getElementById('total-' + cartId);
+            if (totalElement) {
+                totalElement.textContent = 'Rs' + newTotal;
+            }
+            
+            // Update cart summary
+            if (data.total !== undefined) {
+                const subtotalEl = document.getElementById('cart-subtotal');
+                const totalEl = document.getElementById('cart-total');
+                if (subtotalEl) subtotalEl.textContent = 'Rs ' + parseFloat(data.total).toFixed(2);
+                if (totalEl) totalEl.textContent = 'Rs ' + parseFloat(data.total).toFixed(2);
+            }
+            
+            // Update cart count in navbar
+            if (data.cart_count !== undefined) {
+                // Try to use the global function from main.js first
+                if (typeof window.updateCartCount === 'function') {
+                    window.updateCartCount(data.cart_count);
+                } else {
+                    // Fallback: directly update the cart count element
+                    const cartCountEl = document.getElementById('cart-count');
+                    if (cartCountEl) {
+                        cartCountEl.textContent = data.cart_count.toString();
+                    }
+                }
+                // Also update via direct DOM manipulation as backup
+                const cartCountEl = document.getElementById('cart-count');
+                if (cartCountEl) {
+                    cartCountEl.textContent = data.cart_count.toString();
+                }
+            }
+        } else {
+            alert('Error updating cart quantity: ' + (data.message || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    });
+}
+
+// Set up event listeners for quantity buttons using event delegation
+(function() {
+    // Use event delegation on the cart container
+    const cartContainer = document.querySelector('.cart-items') || document.querySelector('.cart-container');
+    
+    if (cartContainer) {
+        // Handle minus and plus button clicks using event delegation
+        cartContainer.addEventListener('click', function(e) {
+            const target = e.target.closest('.qty-minus, .qty-plus');
+            if (!target) return;
+            
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const cartId = parseInt(target.getAttribute('data-cart-id'));
+            if (!cartId) return;
+            
+            const qtyElement = document.getElementById('qty-' + cartId);
+            if (!qtyElement) return;
+            
+            const currentQty = parseInt(qtyElement.textContent.trim()) || 1;
+            let newQty;
+            
+            if (target.classList.contains('qty-minus')) {
+                newQty = currentQty - 1;
+            } else if (target.classList.contains('qty-plus')) {
+                newQty = currentQty + 1;
+            } else {
+                return;
+            }
+            
+            updateCartQuantityPage(cartId, newQty);
+        });
+    }
+})();
+
+// Remove item from cart page
+function removeFromCartPage(cartId) {
+    if (!confirm('Are you sure you want to remove this item from your cart?')) {
+        return;
+    }
+    
+    // Find the cart item
+    const cartItem = document.querySelector(`[data-cart-id="${cartId}"]`) || 
+                     Array.from(document.querySelectorAll('.cart-item')).find(item => {
+                         const btn = item.querySelector(`[onclick*="${cartId}"]`);
+                         return btn !== null;
+                     });
+    
+    fetch(`/remove-from-cart/${cartId}`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success && cartItem) {
+            // Animate removal
+            cartItem.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+            cartItem.style.opacity = '0';
+            cartItem.style.transform = 'translateX(-20px)';
+            
+            setTimeout(() => {
+                cartItem.remove();
+                
+                // Check if cart is now empty
+                const remainingItems = document.querySelectorAll('.cart-item');
+                if (remainingItems.length === 0) {
+                    location.reload(); // Reload to show empty cart message
+                } else {
+                    // Update cart summary
+                    if (data.total !== undefined) {
+                        const subtotalEl = document.getElementById('cart-subtotal');
+                        const totalEl = document.getElementById('cart-total');
+                        if (subtotalEl) subtotalEl.textContent = 'Rs ' + data.total.toFixed(2);
+                        if (totalEl) totalEl.textContent = 'Rs ' + data.total.toFixed(2);
+                    }
+                    
+                    // Update cart count
+                    if (data.cart_count !== undefined) {
+                        const cartCountEl = document.getElementById('cart-count');
+                        if (cartCountEl) {
+                            cartCountEl.textContent = data.cart_count;
+                        }
+                    }
+                }
+            }, 300);
+        } else {
+            alert('Error removing item from cart');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred. Please try again.');
+    });
+}
+</script>
+{% endblock %}
+
+
+
+
